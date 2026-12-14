@@ -257,7 +257,7 @@ export class DropdownComponent implements ControlValueAccessor {
     const value = results[1];
     const optionMap = results[2];
 
-    if (!value) {
+    if (value === null || value === undefined) {
       return placeholder;
     }
 

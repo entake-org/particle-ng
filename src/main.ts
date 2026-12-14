@@ -1,4 +1,4 @@
-import {enableProdMode, importProvidersFrom, provideZoneChangeDetection} from '@angular/core';
+import {enableProdMode, importProvidersFrom, provideZonelessChangeDetection} from '@angular/core';
 
 import {environment} from './environments/environment';
 import {AppComponent} from './app/app.component';
@@ -6,7 +6,6 @@ import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {bootstrapApplication, BrowserModule} from '@angular/platform-browser';
 
 import {provideRouter, Routes} from '@angular/router';
-import {provideAnimations} from '@angular/platform-browser/animations';
 import {ParticleIconsModule} from './app/shared/modules/icons/particle-icons.module';
 
 const routes: Routes = [
@@ -19,9 +18,8 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    provideZoneChangeDetection(),
+    provideZonelessChangeDetection(),
     importProvidersFrom(BrowserModule, FormsModule, ReactiveFormsModule, ParticleIconsModule),
-    provideRouter(routes),
-    provideAnimations()
+    provideRouter(routes)
   ]
 }).catch(err => console.log(err));

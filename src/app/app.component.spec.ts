@@ -1,25 +1,27 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppComponent } from './app.component';
+import { ThemingService } from './shared/services/theming.service';
+
 describe('AppComponent', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-    imports: [AppComponent],
-}).compileComponents();
-  }));
-  it('should create the app', async(() => {
+  const themingService = {appInit: vi.fn()};
+
+  beforeEach(async () => {
+    themingService.appInit.mockClear();
+    await TestBed.configureTestingModule({
+      imports: [AppComponent],
+      providers: [{provide: ThemingService, useValue: themingService}]
+    })
+      .overrideComponent(AppComponent, {set: {template: ''}})
+      .compileComponents();
+  });
+
+  it('initializes the theming service with the app themes', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
-  }));
-  it(`should have as title 'app'`, async(() => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual('app');
-  }));
-  it('should render title in a h1 tag', async(() => {
-    const fixture = TestBed.createComponent(AppComponent);
+
     fixture.detectChanges();
-    const compiled = fixture.debugElement.nativeElement;
-    expect(compiled.querySelector('h1').textContent).toContain('Welcome to app!');
-  }));
+
+    expect(themingService.appInit).toHaveBeenCalledWith('particle_ng', fixture.componentInstance.themes);
+    expect(fixture.componentInstance.themes.map(theme => theme.name)).toEqual(['Default', 'Other']);
+  });
 });
