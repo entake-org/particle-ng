@@ -51,6 +51,20 @@ describe('DropdownComponent', () => {
     expect(component.selectionIndex).toBeNull();
   });
 
+  it('keeps the trigger rendered when tooltip data is zero', () => {
+    const fixture = TestBed.createComponent(DropdownComponent);
+    const component = fixture.componentInstance;
+    component.options = [{label: 'Zero', value: 0, dataContext: {$implicit: 0}}] as any;
+    component.value = 0;
+
+    let tooltipData: unknown;
+    component.tooltipData$.subscribe(value => tooltipData = value);
+    fixture.detectChanges();
+
+    expect(tooltipData).toBe(0);
+    expect(fixture.nativeElement.querySelector('[role="combobox"]')).not.toBeNull();
+  });
+
   it('updates and emits enabled selections while ignoring disabled options', () => {
     const {component} = createDropdown();
     const onChange = vi.fn();

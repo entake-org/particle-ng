@@ -1,7 +1,6 @@
 import {
   ChangeDetectorRef,
   Component,
-  effect,
   ElementRef,
   HostListener,
   inject,
@@ -70,24 +69,12 @@ export class PopoverComponent {
   private _height = 'auto';
   private target: EventTarget = null as any;
   private _elements: Array<any> = [];
+  private openTimeout: ReturnType<typeof setTimeout> | null = null;
+  private closeTimeout: ReturnType<typeof setTimeout> | null = null;
+  private openAnimationFrame: number | null = null;
 
   isOpen = signal(false);
   isPositioned = signal(false);
-
-  constructor() {
-    effect(() => {
-      if (this.isOpen() && this.render) {
-        this.onAnimationStart();
-      } else {
-        if (isPlatformBrowser(this.platformId)) {
-          setTimeout(() => {
-            this.onAnimationDone();
-            this.changeDetectorRef.markForCheck();
-          }, 300);
-        }
-      }
-    });
-  }
 
   @HostListener('window:click', ['$event'])
   onClick(event: MouseEvent): void {
@@ -163,28 +150,68 @@ export class PopoverComponent {
 
     this._elements = this.getFocusableElements(this.container.nativeElement);
     this.opened.emit();
-    setTimeout(() => this.positionPopover(), 0);
   }
 
   onAnimationDone(): void {
+    this.clearCloseTimeout();
     if (isPlatformBrowser(this.platformId)) {
       (document.activeElement as any)?.blur();
     }
     this.render = false;
+    this.isPositioned.set(false);
     this.closed.emit();
   }
 
+  onTransitionEnd(event: TransitionEvent): void {
+    if (event.target !== this.container?.nativeElement || event.propertyName !== 'opacity' || this.isOpen()) {
+      return;
+    }
+
+    this.onAnimationDone();
+  }
+
   private open(): void {
+    this.clearCloseTimeout();
+    this.clearOpeningCallbacks();
     this.isPositioned.set(false);
+    this.isOpen.set(false);
     this.render = true;
     this.visible = true;
-    setTimeout(() => this.toggleOpen(), 0);
+
+    this.openTimeout = setTimeout(() => {
+      this.openTimeout = null;
+      if (!this.render || !this.visible) return;
+
+      this.changeDetectorRef.detectChanges();
+      this.positionPopover();
+      if (!this.isPositioned()) return;
+
+      this.changeDetectorRef.detectChanges();
+      this.openAnimationFrame = this.requestFrame(() => {
+        this.openAnimationFrame = this.requestFrame(() => {
+          this.openAnimationFrame = null;
+          if (!this.render || !this.visible) return;
+
+          this.isOpen.set(true);
+          this.onAnimationStart();
+        });
+      });
+    }, 0);
   }
 
   public close(): void {
     this.visible = false;
+    this.clearOpeningCallbacks();
     this.isOpen.set(false);
-    this.isPositioned.set(false);
+
+    if (!this.render) return;
+
+    this.clearCloseTimeout();
+    this.closeTimeout = setTimeout(() => {
+      this.closeTimeout = null;
+      this.onAnimationDone();
+      this.changeDetectorRef.markForCheck();
+    }, 300);
   }
 
   private positionPopover(): void {
@@ -274,6 +301,41 @@ export class PopoverComponent {
 
   toggleOpen(): void {
     this.isOpen.update((isOpen) => !isOpen);
+  }
+
+  private requestFrame(callback: FrameRequestCallback): number {
+    if (typeof window.requestAnimationFrame === 'function') {
+      return window.requestAnimationFrame(callback);
+    }
+
+    return window.setTimeout(() => callback(Date.now()), 16);
+  }
+
+  private cancelFrame(frame: number): void {
+    if (typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(frame);
+    } else {
+      window.clearTimeout(frame);
+    }
+  }
+
+  private clearOpeningCallbacks(): void {
+    if (this.openTimeout !== null) {
+      clearTimeout(this.openTimeout);
+      this.openTimeout = null;
+    }
+
+    if (this.openAnimationFrame !== null) {
+      this.cancelFrame(this.openAnimationFrame);
+      this.openAnimationFrame = null;
+    }
+  }
+
+  private clearCloseTimeout(): void {
+    if (this.closeTimeout !== null) {
+      clearTimeout(this.closeTimeout);
+      this.closeTimeout = null;
+    }
   }
 
   focusOnFirstElement(): void {

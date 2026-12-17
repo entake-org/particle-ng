@@ -72,24 +72,78 @@ describe('PopoverComponent', () => {
   });
 
   it('opens from an event and closes when an outside click occurs', () => {
-    const fixture = TestBed.createComponent(PopoverComponent);
-    fixture.detectChanges();
-    const component = fixture.componentInstance;
-    const target = document.createElement('button');
-    const event = {currentTarget: target, stopImmediatePropagation: vi.fn()} as any;
-    component.toggle(event);
-    expect(component.visible).toBe(true);
-    expect(component.render).toBe(true);
-    expect(event.stopImmediatePropagation).toHaveBeenCalled();
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(PopoverComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      const target = document.createElement('button');
+      const event = {currentTarget: target, stopImmediatePropagation: vi.fn()} as any;
+      component.toggle(event);
+      expect(component.visible).toBe(true);
+      expect(component.render).toBe(true);
+      expect(event.stopImmediatePropagation).toHaveBeenCalled();
 
-    const inside = document.createElement('div');
-    component.container = {nativeElement: inside} as any;
-    component.onClick({
-      pageX: 20,
-      pageY: 20,
-      composedPath: () => []
-    } as any);
-    expect(component.visible).toBe(false);
+      const inside = document.createElement('div');
+      component.container = {nativeElement: inside} as any;
+      component.onClick({
+        pageX: 20,
+        pageY: 20,
+        composedPath: () => []
+      } as any);
+      expect(component.visible).toBe(false);
+      vi.advanceTimersByTime(300);
+      expect(component.render).toBe(false);
+    } finally {
+      vi.clearAllTimers();
+      vi.useRealTimers();
+    }
+  });
+
+  it('positions before opening and stays positioned until the closing transition ends', () => {
+    vi.useFakeTimers();
+    try {
+      const fixture = TestBed.createComponent(PopoverComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      const container = component.container.nativeElement;
+      Object.defineProperty(container, 'offsetHeight', {
+        configurable: true,
+        get: () => container.parentElement?.style.display === 'none' ? 0 : 100
+      });
+      Object.defineProperty(container, 'offsetWidth', {
+        configurable: true,
+        get: () => container.parentElement?.style.display === 'none' ? 0 : 120
+      });
+      const target = document.createElement('button');
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({
+        left: 100, top: 200, bottom: 220, width: 80, right: 180, height: 20,
+        x: 100, y: 200, toJSON: () => ({})
+      } as DOMRect);
+      const event = {currentTarget: target, stopImmediatePropagation: vi.fn()} as any;
+
+      component.toggle(event);
+      vi.advanceTimersByTime(0);
+      expect(component.isPositioned()).toBe(true);
+      expect(component.isOpen()).toBe(false);
+      expect(container.style.top).toBe('95px');
+
+      vi.advanceTimersByTime(40);
+      expect(component.isOpen()).toBe(true);
+
+      component.close();
+      expect(component.isOpen()).toBe(false);
+      expect(component.isPositioned()).toBe(true);
+      component.onTransitionEnd({
+        target: component.container.nativeElement,
+        propertyName: 'opacity'
+      } as unknown as TransitionEvent);
+      expect(component.render).toBe(false);
+      expect(component.isPositioned()).toBe(false);
+    } finally {
+      vi.clearAllTimers();
+      vi.useRealTimers();
+    }
   });
 
   it('ignores clicks that are not outside the active popover', () => {

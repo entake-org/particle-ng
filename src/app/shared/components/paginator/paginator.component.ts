@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, input, OnChanges, output} from '@angular/core';
+import {AfterViewInit, ChangeDetectorRef, Component, inject, Input, input, OnChanges, output} from '@angular/core';
 import {PaginatorText} from '../../models/particle-component-text.model';
 import {PopoverComponent} from '../popover/popover.component';
 import {FormsModule} from '@angular/forms';
@@ -15,6 +15,7 @@ import {PaginationEvent} from '../../models/pagination-event.model';
     imports: [NgClass, PopoverComponent, NgTemplateOutlet, FormsModule]
 })
 export class PaginatorComponent implements OnChanges, AfterViewInit {
+  private cd = inject(ChangeDetectorRef);
 
   private _pageSize: number = null as any;
 
@@ -137,6 +138,7 @@ export class PaginatorComponent implements OnChanges, AfterViewInit {
     this.activePage = pageNumber;
     this.pageStartingValue = this.getStartingValueForPage(this.activePage);
     this.pageEndingValue = this.getEndingValueForPage(this.activePage);
+    this.cd.markForCheck();
 
     if (inputFocus) {
       const element: HTMLElement = document.getElementById('activePage') as HTMLElement;

@@ -1,4 +1,4 @@
-import {Component, inject, Input, input, output, PLATFORM_ID} from '@angular/core';
+import {ChangeDetectorRef, Component, inject, Input, input, output, PLATFORM_ID} from '@angular/core';
 import {DialogService} from '../../services/dialog.service';
 import {fromEvent, Observable, of} from 'rxjs';
 import {map, startWith} from 'rxjs/operators';
@@ -18,6 +18,7 @@ import {AsyncPipe, isPlatformBrowser, NgClass, NgStyle} from '@angular/common';
 export class DialogComponent {
   private dialogService = inject(DialogService);
   private platformId = inject(PLATFORM_ID);
+  private cd = inject(ChangeDetectorRef);
 
   protected isMaximized = false;
 
@@ -70,6 +71,7 @@ export class DialogComponent {
 
   toggleMaximize(): void {
     this.isMaximized = !this.isMaximized;
+    this.cd.markForCheck();
   }
 
   close(): void {
