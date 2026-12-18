@@ -15,7 +15,7 @@ export class OrdinalNumberPipe implements PipeTransform {
    */
   transform(value: number | string): string {
     let stringifiedNumber: string = '';
-    if (typeof value === 'string' && !isNaN(Number(value))) {
+    if (typeof value === 'string' && !Number.isNaN(Number(value))) {
       stringifiedNumber = value;
     } else if (typeof value === 'number') {
       stringifiedNumber = String(value);

@@ -90,7 +90,7 @@ export class SlideoverComponent implements AfterViewInit {
     if (!currentBreakpoint) return;
 
     const widthString = this.width();
-    const parsedWidth = parseFloat(widthString.replace(/[^0-9.]/g, '')) || 0;
+    const parsedWidth = Number.parseFloat(widthString.replace(/[^0-9.]/g, '')) || 0;
 
     this.breakpointExceeded = innerWidth < currentBreakpoint || innerWidth < parsedWidth;
   }

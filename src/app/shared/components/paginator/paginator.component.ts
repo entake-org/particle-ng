@@ -233,7 +233,7 @@ export class PaginatorComponent implements OnChanges, AfterViewInit {
     let page: number =  +this.pageJumpInput;
     page--;
 
-    if (isNaN(page)) {
+    if (Number.isNaN(page)) {
       this.pageJumpInput = '';
       return;
     }

@@ -315,7 +315,7 @@ export class DatePickerComponent implements ControlValueAccessor, Validator {
     } else {
       const parts = this.mobileDateString.split('-');
       if (parts.length === 3) {
-        const [year, month, day] = parts.map(p => parseInt(p, 10));
+        const [year, month, day] = parts.map(p => Number.parseInt(p, 10));
         const parsedDate = new Date(year, month - 1, day);
 
         if (isValid(parsedDate) && isWithinInterval(parsedDate, this.validSelectionInterval)) {

@@ -549,7 +549,8 @@
   </ng-template>
   <ng-template #content>
     @if (selectedUser) {
-      <input type="text" [(ngModel)]="selectedUser.user"/>
+      <label for="selected-user">User name</label>
+      <input id="selected-user" type="text" [(ngModel)]="selectedUser.user"/>
     }
   </ng-template>
   <ng-template #footer>

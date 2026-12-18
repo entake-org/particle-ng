@@ -85,7 +85,7 @@ export class DialogComponent {
     let width: number;
     const widthValue = this.width();
     if (widthValue.includes('px')) {
-      width = parseInt(widthValue.substring(0, widthValue.length - 2), 10);
+      width = Number.parseInt(widthValue.substring(0, widthValue.length - 2), 10);
       if (width > windowWidth) {
         width = windowWidth;
       }

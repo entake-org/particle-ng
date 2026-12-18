@@ -60,7 +60,7 @@ export class SliderComponent implements ControlValueAccessor, OnInit {
    */
   @Input()
   set min(min: number) {
-    this._min = isNaN(min) ? 0 : min;
+    this._min = Number.isNaN(Number(min)) ? 0 : min;
   }
 
   /**
@@ -69,7 +69,7 @@ export class SliderComponent implements ControlValueAccessor, OnInit {
    */
   @Input()
   set max(max: number) {
-    this._max = isNaN(max) ? 100 : max;
+    this._max = Number.isNaN(Number(max)) ? 100 : max;
   }
 
   /**
@@ -78,7 +78,7 @@ export class SliderComponent implements ControlValueAccessor, OnInit {
    */
   @Input()
   set step(step: number) {
-    this._step = isNaN(step) ? 1 : step;
+    this._step = Number.isNaN(Number(step)) ? 1 : step;
   }
 
   /**
@@ -169,8 +169,8 @@ export class SliderComponent implements ControlValueAccessor, OnInit {
    * Init component
    */
   ngOnInit(): void {
-    if (isNaN(this.value)) {
-      this.value = isNaN(this._min) ? 0 : this._min;
+    if (Number.isNaN(Number(this.value))) {
+      this.value = Number.isNaN(Number(this._min)) ? 0 : this._min;
     }
   }
 
@@ -216,7 +216,7 @@ export class SliderComponent implements ControlValueAccessor, OnInit {
     if (!this._disabled) {
       let valueToSet: number;
 
-      if (isNaN(value) || value < this._min) {
+      if (Number.isNaN(Number(value)) || value < this._min) {
         valueToSet = this._min;
       } else {
         valueToSet = Math.min(this._max, value);

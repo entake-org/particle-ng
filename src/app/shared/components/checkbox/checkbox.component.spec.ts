@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CheckboxComponent } from './checkbox.component';
 
+function readValue(component: CheckboxComponent): string | boolean {
+  return component.value;
+}
+
 describe('CheckboxComponent', () => {
   let component: CheckboxComponent;
   let fixture: ComponentFixture<CheckboxComponent>;
@@ -44,7 +48,7 @@ describe('CheckboxComponent', () => {
     expect(onChange).toHaveBeenLastCalledWith(false);
 
     component.writeValue('Y');
-    expect(component.value).toBe('Y');
+    expect(readValue(component)).toBe('Y');
   });
 
   it('coerces disabled values and accepts custom labels and size', () => {
