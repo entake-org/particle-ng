@@ -1,5 +1,5 @@
 import {
-  AfterViewInit,
+  AfterViewInit, ChangeDetectorRef,
   Component,
   ElementRef,
   HostListener,
@@ -24,6 +24,7 @@ import { SlideoverText } from '../../models/particle-component-text.model';
 export class SlideoverComponent implements AfterViewInit {
   private platformId = inject(PLATFORM_ID);
   private isBrowser = isPlatformBrowser(this.platformId);
+  private cd = inject(ChangeDetectorRef);
 
   slideoverOpen = false;
   breakpointExceeded = false;
@@ -89,7 +90,7 @@ export class SlideoverComponent implements AfterViewInit {
     if (!currentBreakpoint) return;
 
     const widthString = this.width();
-    const parsedWidth = parseFloat(widthString.replace(/[^0-9.]/g, '')) || 0;
+    const parsedWidth = Number.parseFloat(widthString.replace(/[^0-9.]/g, '')) || 0;
 
     this.breakpointExceeded = innerWidth < currentBreakpoint || innerWidth < parsedWidth;
   }
@@ -105,6 +106,7 @@ export class SlideoverComponent implements AfterViewInit {
 
     this.slideoverOpen = true;
     this.opened.emit();
+    this.cd.markForCheck();
   }
 
   close(): void {
@@ -121,6 +123,7 @@ export class SlideoverComponent implements AfterViewInit {
       this.originatingFocusElement.focus();
     }
     this.originatingFocusElement = null;
+    this.cd.markForCheck();
   }
 
   toggle(): void {

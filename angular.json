@@ -11,7 +11,7 @@
       "schematics": {},
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "allowedCommonJsDependencies": [
               "dompurify",
@@ -22,9 +22,6 @@
               "base": "dist/particle-ng"
             },
             "index": "src/index.html",
-            "polyfills": [
-              "src/polyfills.ts"
-            ],
             "tsConfig": "src/tsconfig.app.json",
             "assets": [
               "src/favicon.png",
@@ -101,32 +98,44 @@
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
             "tsConfig": "src/tsconfig.spec.json",
-            "karmaConfig": "src/karma.conf.js",
-            "styles": [
-              "src/styles/borders.css",
-              "src/styles/buttons.css",
-              "src/styles/effects.css",
-              "src/styles/forms.css",
-              "src/styles/layout.css",
-              "src/styles/media.css",
-              "src/styles/shapes.css",
-              "src/styles/spacing.css",
-              "src/styles/styles.css",
-              "src/styles/text.css",
-              "src/styles/z_responsive.css",
-              "src/dev.css"
+            "buildTarget": "particle-ng:build:development",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": [
+              "text",
+              "text-summary",
+              "json-summary"
             ],
-            "scripts": [
-              "node_modules/@fortawesome/fontawesome-free/js/all.js"
+            "coverageThresholds": {
+              "branches": 85,
+              "statements": 85,
+              "lines": 85
+            },
+            "coverageInclude": [
+              "src/app/**/*.ts"
             ],
-            "assets": [
-              "src/favicon.png",
-              "src/assets"
+            "coverageExclude": [
+              "src/app/home.component.ts",
+              "src/app/**/*.spec.ts",
+              "src/app/shared/models/auditable.model.ts",
+              "src/app/shared/models/carousel-options.model.ts",
+              "src/app/shared/models/context-menu-entry.model.ts",
+              "src/app/shared/models/data-list.model.ts",
+              "src/app/shared/models/dropdown-option-group.model.ts",
+              "src/app/shared/models/dropdown-option.model.ts",
+              "src/app/shared/models/id.model.ts",
+              "src/app/shared/models/multi-select-option-group.model.ts",
+              "src/app/shared/models/multi-select-option.model.ts",
+              "src/app/shared/models/notification.model.ts",
+              "src/app/shared/models/paginated-container.model.ts",
+              "src/app/shared/models/pagination-event.model.ts",
+              "src/app/shared/models/particle-component-text.model.ts",
+              "src/app/shared/models/rich-text-capabilities.model.ts",
+              "src/app/shared/models/toggle-options.model.ts",
+              "src/app/shared/modules/icons/particle-icons.module.ts"
             ]
           }
         },

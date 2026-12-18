@@ -60,7 +60,7 @@ export class BackgroundCarouselDirective implements OnDestroy {
 
           if (this.options.resetInterval) {
             clearInterval(this._interval);
-            el.nativeElement.style.backgroundImage = null;
+            el.nativeElement.style.backgroundImage = '';
             this._interval = null;
           }
 

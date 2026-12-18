@@ -17,7 +17,7 @@ import {AccordionItemDirective} from '../../directives/accordion-item.directive'
   templateUrl: './accordion.component.html',
   styleUrls: ['./accordion.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, NgTemplateOutlet, AccordionItemDirective]
+  imports: [NgClass, NgTemplateOutlet]
 })
 export class AccordionComponent implements AfterContentInit, AfterViewInit {
   expanded = new Set<number>();
@@ -72,7 +72,7 @@ export class AccordionComponent implements AfterContentInit, AfterViewInit {
       const el = this.contentDivs.get(i).nativeElement as HTMLDivElement;
       const item = this.items.get(i) as AccordionItemDirective;
       if (el) {
-        if (item && item.open && !item.disabled) {
+        if (item && this.expanded.has(i)) {
           el.style.maxHeight = el.scrollHeight + 'px';
           el.ariaHidden = 'false';
         } else {

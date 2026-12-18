@@ -6,10 +6,11 @@
 >
   <div class="particle_popover"
        [class.open]="isOpen()"
-       [cdkTrapFocus]="render && visible"
+       [cdkTrapFocus]="render && visible && isPositioned()"
        [cdkTrapFocusAutoCapture]="true"
        [ngStyle]="{'width': width, 'height': height}"
        [ngClass]="classList()"
+       (transitionend)="onTransitionEnd($event)"
        #container
   >
     <ng-content></ng-content>

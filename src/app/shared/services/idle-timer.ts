@@ -67,7 +67,7 @@ export class IdleTimer {
   }
 
   isTimerExpired(): boolean {
-    const expiredTime = parseInt(localStorage.getItem('_expiredTime') as string, 10);
+    const expiredTime = Number.parseInt(localStorage.getItem('_expiredTime') as string, 10);
     return expiredTime < Date.now();
   }
 }

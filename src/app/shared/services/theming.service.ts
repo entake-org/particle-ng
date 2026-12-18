@@ -74,7 +74,7 @@ export class ThemingService {
       usePound = true;
     }
 
-    const num = parseInt(color, 16);
+    const num = Number.parseInt(color, 16);
 
     let r = (num >> 16) + percent;
     if (r > 255) {
@@ -114,9 +114,9 @@ export class ThemingService {
   private hexToRgb(hex: string): any {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     return result ? {
-      r: parseInt(result[1], 16),
-      g: parseInt(result[2], 16),
-      b: parseInt(result[3], 16)
+      r: Number.parseInt(result[1], 16),
+      g: Number.parseInt(result[2], 16),
+      b: Number.parseInt(result[3], 16)
     } : null;
   }
 

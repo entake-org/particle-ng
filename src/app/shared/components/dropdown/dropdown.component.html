@@ -5,8 +5,8 @@
        style="cursor:default;overflow:hidden;"
        [ngClass]="classList() ? classList() : ''"
   >
-    @if (tooltipData$ | async; as tooltipData) {
-      <button #dropdownButton
+    @let tooltipData = tooltipData$ | async;
+    <button #dropdownButton
               role="combobox"
               [attr.aria-controls]="(inputId() ?? dropdownId) + '_listbox'"
               aria-haspopup="listbox"
@@ -49,8 +49,7 @@
             </div>
           </div>
         }
-      </button>
-    }
+    </button>
   </div>
 
   <div [style.display]="render ? '' : 'none'"

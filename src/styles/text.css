@@ -79,7 +79,7 @@ h5 {
 .bold {
   font-weight: 700;
 }
-.extrabold, heavy, bolder {
+.extrabold, .heavy, .bolder {
   font-weight: 800;
 }
 .black {

@@ -517,7 +517,7 @@ export class WeekPickerComponent implements ControlValueAccessor {
     if (!this.disabled) {
       const selectionInterval = this._validSelectionInterval.getValue();
       if (!selectionInterval) {
-        this.setSelectionInterval(null as any);
+        this.setSelectionInterval({});
       }
 
       this.setCurrentDateSelectable();
